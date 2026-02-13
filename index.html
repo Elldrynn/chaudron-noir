@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Forteresse du Chaudron Noir</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>🏰 La Forteresse du Chaudron Noir</h1>
+
+<!-- SAUVEGARDE -->
+<div class="box">
+<h2>💾 Sauvegarde</h2>
+<div style="margin-bottom:15px;">
+<label for="saveSlot" style="color:var(--light-gold); font-weight:bold;">Emplacement de sauvegarde :</label>
+<select id="saveSlot" onchange="updateSaveSlotInfo()" style="width:100%; max-width:400px; margin-top:8px;">
+    <option value="1">🗡️ Partie 1</option>
+    <option value="2">🛡️ Partie 2</option>
+    <option value="3">⚔️ Partie 3</option>
+    <option value="4">🏰 Partie 4</option>
+    <option value="5">👑 Partie 5</option>
+</select>
+<div id="saveSlotInfo" style="margin-top:10px; padding:10px; background:rgba(58,58,74,0.5); border-radius:4px; font-size:14px; color:#aaa;">
+    <i>Aucune sauvegarde dans cet emplacement</i>
+</div>
+</div>
+<button onclick="saveGame()" class="save-btn">💾 Sauvegarder</button>
+<button onclick="loadGame()" class="load-btn">📂 Charger</button>
+<button onclick="deleteSave()" class="delete-btn" style="margin-left:10px;">🗑️ Supprimer</button>
+</div>
+
+<!-- CHOIX DES OBJETS DE DÉPART -->
+<div class="box" id="startingItemsBox">
+<h2>Choix des objets de départ</h2>
+<p>Choisissez 3 objets pour commencer votre aventure. Ils seront automatiquement ajoutés à votre inventaire.</p>
+<select id="obj1"></select>
+<select id="obj2"></select>
+<select id="obj3"></select>
+<br>
+<button onclick="confirmStartingItems()" class="start-combat-btn" style="margin-top:15px;">✅ Confirmer et commencer l'aventure</button>
+</div>
+
+<!-- FICHE PERSONNAGE -->
+<div class="box">
+<h2>Fiche Personnage</h2>
+<div id="character"></div>
+
+<!-- BONUS DE STATS -->
+<div class="stat-bonuses" style="margin-top:20px;">
+<h3>🎁 Bonus de stats</h3>
+<p><small>Ajoutez des bonus permanents ou temporaires (artefacts, objets magiques, etc.)</small></p>
+<div class="bonus-grid">
+    <div class="bonus-item">
+        <label>HAB</label>
+        <button onclick="modifyStat('hab', -1)">-</button>
+        <span id="bonusHAB">0</span>
+        <button onclick="modifyStat('hab', 1)">+</button>
+    </div>
+    <div class="bonus-item">
+        <label>END</label>
+        <button onclick="modifyStat('end', -1)">-</button>
+        <span id="bonusEND">0</span>
+        <button onclick="modifyStat('end', 1)">+</button>
+    </div>
+    <div class="bonus-item">
+        <label>ADR</label>
+        <button onclick="modifyStat('adr', -1)">-</button>
+        <span id="bonusADR">0</span>
+        <button onclick="modifyStat('adr', 1)">+</button>
+    </div>
+    <div class="bonus-item">
+        <label>CHA</label>
+        <button onclick="modifyStat('cha', -1)">-</button>
+        <span id="bonusCHA">0</span>
+        <button onclick="modifyStat('cha', 1)">+</button>
+    </div>
+    <div class="bonus-item">
+        <label>DÉG</label>
+        <button onclick="modifyStat('degat', -1)">-</button>
+        <span id="bonusDEGAT">0</span>
+        <button onclick="modifyStat('degat', 1)">+</button>
+    </div>
+    <div class="bonus-item">
+        <label>ARM</label>
+        <button onclick="modifyStat('armure', -1)">-</button>
+        <span id="bonusARMURE">0</span>
+        <button onclick="modifyStat('armure', 1)">+</button>
+    </div>
+    <div class="bonus-item">
+        <label>CRIT</label>
+        <button onclick="modifyStat('crit', -1)">-</button>
+        <span id="bonusCRIT">0</span>
+        <button onclick="modifyStat('crit', 1)">+</button>
+    </div>
+    <div class="bonus-item">
+        <label>PV MAX</label>
+        <button onclick="modifyStat('pvMax', -1)">-</button>
+        <span id="bonusPVMAX">0</span>
+        <button onclick="modifyStat('pvMax', 1)">+</button>
+    </div>
+    <div class="bonus-item">
+        <label>CHANCE MAX</label>
+        <button onclick="modifyStat('chanceMax', -1)">-</button>
+        <span id="bonusCHANCEMAX">0</span>
+        <button onclick="modifyStat('chanceMax', 1)">+</button>
+    </div>
+</div>
+</div>
+</div>
+
+<!-- GLOIRE ET RICHESSE -->
+<div class="box">
+<h2>Gloire</h2>
+<div id="gloire"></div>
+
+<h2>Richesse</h2>
+<div id="richesse"></div>
+</div>
+
+<!-- SUIVI PV ET CHANCE -->
+<div class="box">
+<h2>Suivi Points de Vie</h2>
+<div class="resource-bar">
+<div class="resource-info">
+    <span>PV: <span id="currentPV">0</span>/<span id="maxPV">0</span></span>
+</div>
+<div class="bar-container">
+    <div class="bar-fill pv-bar" id="pvBar" style="width:100%;"></div>
+</div>
+<div class="resource-controls">
+    <button onclick="modifyPV(-5)">-5</button>
+    <button onclick="modifyPV(-1)">-1</button>
+    <button onclick="modifyPV(1)">+1</button>
+    <button onclick="modifyPV(5)">+5</button>
+    <button onclick="resetPV()" class="reset-btn">🔄 PV Max</button>
+</div>
+</div>
+
+<h2>Suivi Chance</h2>
+<div class="resource-bar">
+<div class="resource-info">
+    <span>CHANCE: <span id="currentChance">0</span>/<span id="maxChance">0</span></span>
+</div>
+<div class="bar-container">
+    <div class="bar-fill chance-bar" id="chanceBar" style="width:100%;"></div>
+</div>
+<div class="resource-controls">
+    <button onclick="modifyChance(-1)">-1</button>
+    <button onclick="modifyChance(1)">+1</button>
+    <button onclick="resetChance()" class="reset-btn">🔄 CHANCE Max</button>
+    <button onclick="rollChance()" class="special-btn">🎲 Jet de CHANCE</button>
+</div>
+</div>
+</div>
+
+<!-- LANCEUR DE DÉS -->
+<div class="box">
+<h2>🎲 Lanceur de dés</h2>
+<div class="dice-roller">
+<button onclick="rollGenericDice()" class="dice-btn">🎲 Lancer un dé (1-6)</button>
+<div id="diceResult" class="dice-result"></div>
+</div>
+</div>
+
+<!-- SYSTÈME DE COMBAT -->
+<div class="box combat-section">
+<h2>⚔️ Système de Combat</h2>
+<button onclick="toggleCombat()" class="combat-btn" id="toggleCombatBtn">Démarrer un combat</button>
+
+<div id="combatInterface" style="display:none; margin-top:20px;">
+    
+    <!-- Configuration du combat -->
+    <div class="combat-setup" id="combatSetup">
+        <h3>Configuration du combat</h3>
+        <div style="margin:10px 0;">
+            <label>Nom de l'adversaire :</label>
+            <input type="text" id="enemyName" placeholder="Ex: Gobelin">
+        </div>
+        <div style="margin:10px 0;">
+            <label>PV adversaire :</label>
+            <input type="number" id="enemyPV" value="10" min="1" style="width:80px;">
+            
+            <label style="margin-left:15px;">Habilité :</label>
+            <input type="number" id="enemyHAB" value="3" min="0" style="width:60px;">
+            
+            <label style="margin-left:15px;">Armure :</label>
+            <input type="number" id="enemyARM" value="0" min="0" style="width:60px;">
+        </div>
+        <button onclick="startCombat()" class="start-combat-btn">⚔️ Commencer le combat</button>
+    </div>
+
+    <!-- État du combat -->
+    <div id="combatState" style="display:none;">
+        <div class="combat-header">
+            <div class="fighter billy-fighter">
+                <h3>🛡️ Billy</h3>
+                <div class="hp-bar">
+                    <div>PV: <span id="billyCurrentPV">0</span>/<span id="billyMaxPV">0</span></div>
+                    <div class="bar"><div id="billyHPBar" class="bar-fill billy-bar"></div></div>
+                </div>
+                <div class="stats">HAB: <span id="billyHAB">0</span></div>
+            </div>
+            
+            <div class="situation">
+                <h3>Situation</h3>
+                <div id="situationValue" class="situation-display">0</div>
+                <div id="situationText" class="situation-text"></div>
+            </div>
+            
+            <div class="fighter enemy-fighter">
+                <h3 id="enemyNameDisplay">👹 Adversaire</h3>
+                <div class="hp-bar">
+                    <div>PV: <span id="enemyCurrentPV">0</span>/<span id="enemyMaxPV">0</span></div>
+                    <div class="bar"><div id="enemyHPBar" class="bar-fill enemy-bar"></div></div>
+                </div>
+                <div class="stats">HAB: <span id="enemyHABDisplay">0</span> | ARM: <span id="enemyARMDisplay">0</span></div>
+            </div>
+        </div>
+
+        <!-- Tour de combat -->
+        <div class="combat-round">
+            <h3>⚔️ Tour <span id="roundNumber">1</span></h3>
+            
+            <div id="combatLog" class="combat-log"></div>
+            
+            <div id="combatActions" class="combat-actions">
+                <h4>Vos actions :</h4>
+                <div id="actionButtons"></div>
+            </div>
+        </div>
+
+        <div class="combat-controls">
+            <button onclick="endCombat()" class="end-combat-btn">Terminer le combat</button>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- INVENTAIRE -->
+<div class="box">
+<h2>📦 Inventaire</h2>
+<input type="text" id="newLoot" placeholder="Nom de l'objet">
+<button onclick="addLoot()">Ajouter</button>
+<ul id="lootList"></ul>
+</div>
+
+<!-- NOTES -->
+<div class="box">
+<h2>Notes d'aventure</h2>
+<textarea id="notes" rows="6" style="width:100%;"></textarea>
+</div>
+
+<script src="engine.js"></script>
+</body>
+</html>
